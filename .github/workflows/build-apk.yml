@@ -21,26 +21,24 @@ jobs:
           unzip -o project.zip -d _extracted
           cp -r _extracted/SensorMonitorSpark20Pro5G/* .
           rm -rf _extracted project.zip
-      - name: Dump UI source
-        run: |
-          for f in app/src/main/res/layout/activity_main.xml app/src/main/res/layout/item_sensor.xml app/src/main/res/values/colors.xml app/src/main/res/values/themes.xml app/src/main/java/com/example/sensormonitor/MonitorAdapter.kt; do echo "=== $f ==="; cat "$f" || echo "MISSING: $f"; done; echo "=== MainActivity.kt color lines ==="; grep -nE "setBackgroundColor|setTextColor|Color\." app/src/main/java/com/example/sensormonitor/MainActivity.kt || echo "NO MATCHES"
-      - name: Patch v16.0 (Version, GPS Logging & JARVIS HUD UI)
+
+      - name: Patch v16.1 (J.A.R.V.I.S. Arc-Reactor HUD UI & GPS Fixes)
         run: |
           python3 - << 'PY'
           import os, re, xml.etree.ElementTree as ET
 
-          # 1. Bump version in app/build.gradle.kts
+          # 1. Bump version in app/build.gradle.kts -> 16.1
           gp = "app/build.gradle.kts"
           if os.path.exists(gp):
               g = open(gp, encoding="utf-8").read()
               m = re.search(r"versionCode\s*=\s*(\d+)", g)
               if m:
-                  g = re.sub(r"versionCode\s*=\s*\d+", f"versionCode = {max(int(m.group(1))+1, 16)}", g, 1)
-              g = re.sub(r'versionName\s*=\s*"[^"]*"', 'versionName = "16.0"', g, 1)
+                  g = re.sub(r"versionCode\s*=\s*\d+", f"versionCode = {max(int(m.group(1))+1, 17)}", g, count=1)
+              g = re.sub(r'versionName\s*=\s*"[^"]*"', 'versionName = "16.1"', g, count=1)
               open(gp, "w", encoding="utf-8").write(g)
-              print("Patched app/build.gradle.kts -> v16.0")
+              print("Bumped app/build.gradle.kts -> v16.1")
 
-          # 2. AndroidManifest.xml
+          # 2. AndroidManifest.xml (background location + foreground service location)
           mp = "app/src/main/AndroidManifest.xml"
           if os.path.exists(mp):
               m = open(mp, encoding="utf-8").read()
@@ -94,67 +92,114 @@ jobs:
               open(sp, "w", encoding="utf-8").write(s)
               print("Patched MonitorForegroundService.kt")
 
-          # 4. JARVIS HUD Drawables
+          # 4. JARVIS Drawables (background, header, arc-reactor ring, badge pill)
           dd = "app/src/main/res/drawable"
           os.makedirs(dd, exist_ok=True)
-          open(f"{dd}/jarvis_bg_gradient.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#040A14" android:centerColor="#071324" android:endColor="#03070F"/></shape>')
-          open(f"{dd}/jarvis_card_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#D90B1A2E"/><corners android:radius="14dp"/><stroke android:width="1dp" android:color="#6600E5FF"/><padding android:left="12dp" android:top="10dp" android:right="12dp" android:bottom="10dp"/></shape>')
-          open(f"{dd}/jarvis_button_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="0" android:startColor="#003D5C" android:endColor="#006B8F"/><corners android:radius="10dp"/><stroke android:width="1.2dp" android:color="#00E5FF"/><padding android:left="14dp" android:top="8dp" android:right="14dp" android:bottom="8dp"/></shape>')
-          print("Created JARVIS drawables")
+          open(f"{dd}/jarvis_bg_gradient.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#020810" android:centerColor="#051324" android:endColor="#01050A"/></shape>')
+          open(f"{dd}/jarvis_header_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="135" android:startColor="#0A2540" android:endColor="#04101F"/><corners android:radius="8dp"/><stroke android:width="1.5dp" android:color="#00F0FF"/><padding android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp"/></shape>')
+          open(f"{dd}/jarvis_badge_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1A00F0FF"/><corners android:radius="4dp"/><stroke android:width="1dp" android:color="#8000F0FF"/><padding android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp"/></shape>')
+          open(f"{dd}/jarvis_input_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#071628"/><corners android:radius="6dp"/><stroke android:width="1dp" android:color="#8000E5FF"/></shape>')
+          open(f"{dd}/jarvis_arc_reactor.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape android:shape="oval"><solid android:color="#1A00F0FF"/><stroke android:width="2dp" android:color="#00F0FF"/><size android:width="36dp" android:height="36dp"/></shape></item><item android:top="6dp" android:bottom="6dp" android:left="6dp" android:right="6dp"><shape android:shape="oval"><solid android:color="#04101F"/><stroke android:width="1.5dp" android:color="#00B8D4"/></shape></item><item android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp"><shape android:shape="oval"><solid android:color="#E6FAFF"/><stroke android:width="1.5dp" android:color="#00F0FF"/></shape></item></layer-list>')
+          print("Created JARVIS HUD drawables")
 
-          # 5. themes.xml (no duplicate items)
-          tp = "app/src/main/res/values/themes.xml"
-          if os.path.exists(tp):
-              t = open(tp, encoding="utf-8").read()
-              items = {"android:windowBackground": "@drawable/jarvis_bg_gradient", "android:statusBarColor": "#040A14", "android:navigationBarColor": "#03070F", "colorPrimary": "#00E5FF", "colorPrimaryVariant": "#0088FF", "colorOnPrimary": "#040A14", "colorSecondary": "#00E5FF"}
-              add = ""
-              for k, v in items.items():
-                  pat = rf'(<item\s+name="{re.escape(k)}">).*?(</item>)'
-                  if re.search(pat, t):
-                      t = re.sub(pat, rf'\g<1>{v}\2', t)
-                  else:
-                      add += f'        <item name="{k}">{v}</item>\n'
-              if add and "</style>" in t:
-                  t = t.replace("</style>", add + "    </style>", 1)
-              open(tp, "w", encoding="utf-8").write(t)
-              print("Patched themes.xml")
+          # 5. Full JARVIS colors.xml (fixes card_bg, card_stroke, accent, green, amber)
+          open("app/src/main/res/values/colors.xml", "w", encoding="utf-8").write("""<resources>
+              <color name="bg_primary">#020810</color>
+              <color name="card_bg">#071628</color>
+              <color name="card_bg_system">#0A223D</color>
+              <color name="card_stroke">#00B8D4</color>
+              <color name="card_stroke_system">#00F0FF</color>
+              <color name="text_primary">#E6FAFF</color>
+              <color name="text_secondary">#5EC8E5</color>
+              <color name="accent">#00F0FF</color>
+              <color name="accent_green">#00FF9C</color>
+              <color name="accent_amber">#FFB800</color>
+          </resources>
+          """)
+          print("Replaced colors.xml with JARVIS palette")
 
-          # 6. strings.xml
+          # 6. themes.xml & strings.xml
+          open("app/src/main/res/values/themes.xml", "w", encoding="utf-8").write("""<resources>
+              <style name="Theme.SensorMonitor" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="colorPrimary">#00F0FF</item>
+                  <item name="colorSecondary">#00B8D4</item>
+                  <item name="android:statusBarColor">#020810</item>
+                  <item name="android:navigationBarColor">#01050A</item>
+                  <item name="android:windowBackground">@drawable/jarvis_bg_gradient</item>
+              </style>
+          </resources>
+          """)
           stp = "app/src/main/res/values/strings.xml"
           if os.path.exists(stp):
               st = open(stp, encoding="utf-8").read()
-              st = re.sub(r'(<string\s+name="app_name">)(.*?)(</string>)', r'\1J.A.R.V.I.S. Telemetry v16.0\3', st, 1)
+              st = re.sub(r'(<string\s+name="app_name">)(.*?)(</string>)', r'\1J.A.R.V.I.S. HUD v16.1\3', st, count=1)
               open(stp, "w", encoding="utf-8").write(st)
-              print("Patched strings.xml")
+          print("Updated themes.xml & strings.xml")
 
-          # 7. ID-safe JARVIS HUD layout skin
-          NS = "http://schemas.android.com/apk/res/android"
-          ET.register_namespace("android", NS)
-          ET.register_namespace("app", "http://schemas.android.com/apk/res-auto")
-          def a(n): return f"{{{NS}}}{n}"
-          for lp, is_item in [("app/src/main/res/layout/activity_main.xml", False), ("app/src/main/res/layout/item_sensor.xml", True)]:
-              if not os.path.exists(lp): continue
-              tree = ET.parse(lp)
-              root = tree.getroot()
-              root.set(a("background"), "@drawable/jarvis_card_bg" if is_item else "@drawable/jarvis_bg_gradient")
-              for el in root.iter():
-                  tag = el.tag.split("}")[-1]
-                  if tag == "TextView":
-                      txt = el.get(a("text"), "").lower()
-                      el.set(a("textColor"), "#00E5FF" if any(w in txt for w in ["sensor", "monitor", "spark", "telemetry", "jarvis", "music"]) else "#E6F7FF")
-                      el.set(a("fontFamily"), "monospace")
-                  elif tag in ("Button", "MaterialButton"):
-                      el.set(a("background"), "@drawable/jarvis_button_bg")
-                      el.set(a("textColor"), "#00E5FF")
-                      el.set(a("fontFamily"), "monospace")
-                      el.set(a("backgroundTint"), "@null")
-                  elif tag == "EditText":
-                      el.set(a("textColor"), "#E6F7FF")
-                      el.set(a("textColorHint"), "#5E8AA8")
-                      el.set(a("fontFamily"), "monospace")
-                      el.set(a("background"), "@drawable/jarvis_card_bg")
-              tree.write(lp, encoding="utf-8", xml_declaration=True)
-              print(f"Skinned {lp}")
+          # 7. Overhaul activity_main.xml (KILL all red #D32F2F MaterialButtons + add Arc Reactor HUD header!)
+          am_path = "app/src/main/res/layout/activity_main.xml"
+          if os.path.exists(am_path):
+              am = open(am_path, encoding="utf-8").read()
+              # Root background gradient
+              am = am.replace('android:background="@color/bg_primary"', 'android:background="@drawable/jarvis_bg_gradient"', 1)
+              # Title text -> JARVIS cyan monospace + Arc Reactor icon
+              am = am.replace(
+                  'android:text="Spark 20 Pro 5G Monitor"',
+                  'android:text="J.A.R.V.I.S. // SPARK 20"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.06"\n                android:drawableStart="@drawable/jarvis_arc_reactor"\n                android:drawablePadding="10dp"',
+              )
+              am = am.replace('android:textColor="@color/text_primary"', 'android:textColor="#00F0FF"', 1)
+              # Kill ALL hardcoded red MaterialButtons -> holographic cyan-outlined dark HUD buttons!
+              am = am.replace(
+                  'app:backgroundTint="#D32F2F"\n            android:textColor="#FFFFFF"',
+                  'app:backgroundTint="#08243A"\n            app:strokeColor="#00F0FF"\n            app:strokeWidth="1.2dp"\n            android:fontFamily="monospace"\n            android:letterSpacing="0.05"\n            android:textColor="#00F0FF"',
+              )
+              am = am.replace('app:backgroundTint="#D32F2F"', 'app:backgroundTint="#08243A"\n                app:strokeColor="#00F0FF"\n                app:strokeWidth="1.2dp"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"')
+              am = am.replace('android:textColor="#FFFFFF"', 'android:textColor="#00F0FF"')
+              am = am.replace('app:cornerRadius="10dp"', 'app:cornerRadius="6dp"')
+              # Wrap top header bar in glowing jarvis_header_bg
+              am = am.replace(
+                  'android:paddingBottom="8dp">',
+                  'android:background="@drawable/jarvis_header_bg"\n        android:layout_marginBottom="8dp">',
+                  1,
+              )
+              # Style search box with cyan HUD border
+              am = am.replace(
+                  'android:id="@+id/etSearch"',
+                  'android:id="@+id/etSearch"\n        android:background="@drawable/jarvis_input_bg"\n        android:fontFamily="monospace"',
+              )
+              # Summary line monospace cyan
+              am = am.replace(
+                  'android:id="@+id/tvSummary"',
+                  'android:id="@+id/tvSummary"\n                android:fontFamily="monospace"',
+              )
+              # Add glowing cyan scanline divider right above RecyclerView
+              am = am.replace(
+                  '<androidx.recyclerview.widget.RecyclerView',
+                  '<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#8000F0FF" />\n\n    <androidx.recyclerview.widget.RecyclerView',
+              )
+              open(am_path, "w", encoding="utf-8").write(am)
+              print("Overhauled activity_main.xml -> JARVIS Arc-Reactor HUD")
+
+          # 8. Overhaul item_sensor.xml (sharp 6dp HUD card + cyan glow border + badge pill + monospace)
+          is_path = "app/src/main/res/layout/item_sensor.xml"
+          if os.path.exists(is_path):
+              it = open(is_path, encoding="utf-8").read()
+              it = it.replace('app:cardCornerRadius="14dp"', 'app:cardCornerRadius="6dp"')
+              it = it.replace('app:strokeWidth="1dp"', 'app:strokeWidth="1.3dp"')
+              it = it.replace(
+                  'android:id="@+id/tvSensorName"',
+                  'android:id="@+id/tvSensorName"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.03"',
+              )
+              it = it.replace(
+                  'android:id="@+id/tvSensorBadge"',
+                  'android:id="@+id/tvSensorBadge"\n                android:background="@drawable/jarvis_badge_bg"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"',
+              )
+              it = it.replace(
+                  'android:id="@+id/tvSensorMeta"',
+                  'android:id="@+id/tvSensorMeta"\n            android:fontFamily="monospace"',
+              )
+              open(is_path, "w", encoding="utf-8").write(it)
+              print("Overhauled item_sensor.xml -> JARVIS HUD telemetry cards")
           PY
 
       - name: Set up JDK 17
