@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.sensormonitor.spark20pro5g"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "16.1"
+        versionCode = 18
+        versionName = "17.0"
     }
 
     buildTypes {
