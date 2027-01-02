@@ -22,6 +22,52 @@ jobs:
           cp -r _extracted/SensorMonitorSpark20Pro5G/* .
           rm -rf _extracted project.zip
 
+      - name: Patch GPS and Background Location (v15.2)
+        run: |
+          python3 - << 'PY'
+          import os, re
+
+          # 1. AndroidManifest.xml
+          manifest_path = "app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              m = open(manifest_path, "r", encoding="utf-8").read()
+              orig_m = m
+              if "ACCESS_BACKGROUND_LOCATION" not in m:
+                  m = m.replace(
+                      'android.permission.ACCESS_FINE_LOCATION" />',
+                      'android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />',
+                      1,
+                  )
+              m = m.replace('android:foregroundServiceType="dataSync"', 'android:foregroundServiceType="dataSync|location"')
+              if m != orig_m:
+                  open(manifest_path, "w", encoding="utf-8").write(m)
+                  print("Patched AndroidManifest.xml")
+              else:
+                  print("AndroidManifest.xml already patched or pattern not found")
+
+          # 2. MonitorForegroundService.kt
+          svc_path = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
+          if os.path.exists(svc_path):
+              s = open(svc_path, "r", encoding="utf-8").read()
+              orig_s = s
+              if "loc.altitude" in s and "hasAltitude" not in s:
+                  s = s.replace("loc.altitude", "(if (loc.hasAltitude()) loc.altitude else null)")
+                  print("Guarded loc.altitude with hasAltitude()")
+              if "requestLocationUpdates" not in s:
+                  # Add imports if missing
+                  for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper"]:
+                      if imp not in s:
+                          s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
+                  # Print surrounding lines around getLastKnownLocation for verification
+                  idx = s.find("getLastKnownLocation")
+                  if idx != -1:
+                      print("getLastKnownLocation context:")
+                      print(s[max(0, idx-120):idx+260])
+              if s != orig_s:
+                  open(svc_path, "w", encoding="utf-8").write(s)
+                  print("Patched MonitorForegroundService.kt")
+          PY
+          
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
