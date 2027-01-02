@@ -22,40 +22,44 @@ jobs:
           cp -r _extracted/SensorMonitorSpark20Pro5G/* .
           rm -rf _extracted project.zip
 
-      - name: Patch GPS and Background Location (v15.3)
+      - name: Patch v16.0 (Version, GPS Logging & JARVIS HUD UI)
         run: |
           python3 - << 'PY'
-          import os, re
+          import os, re, xml.etree.ElementTree as ET
 
-          # 1. AndroidManifest.xml
-          manifest_path = "app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              m = open(manifest_path, "r", encoding="utf-8").read()
-              orig_m = m
+          # 1. Bump version in app/build.gradle.kts
+          gp = "app/build.gradle.kts"
+          if os.path.exists(gp):
+              g = open(gp, encoding="utf-8").read()
+              m = re.search(r"versionCode\s*=\s*(\d+)", g)
+              if m:
+                  g = re.sub(r"versionCode\s*=\s*\d+", f"versionCode = {max(int(m.group(1))+1, 16)}", g, 1)
+              g = re.sub(r'versionName\s*=\s*"[^"]*"', 'versionName = "16.0"', g, 1)
+              open(gp, "w", encoding="utf-8").write(g)
+              print("Patched app/build.gradle.kts -> v16.0")
+
+          # 2. AndroidManifest.xml
+          mp = "app/src/main/AndroidManifest.xml"
+          if os.path.exists(mp):
+              m = open(mp, encoding="utf-8").read()
               if "ACCESS_BACKGROUND_LOCATION" not in m:
-                  m = m.replace(
-                      'android.permission.ACCESS_FINE_LOCATION" />',
-                      'android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />',
-                      1,
-                  )
+                  m = m.replace('android.permission.ACCESS_FINE_LOCATION" />', 'android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />', 1)
+              if "FOREGROUND_SERVICE_LOCATION" not in m:
+                  m = m.replace('android.permission.FOREGROUND_SERVICE_DATA_SYNC" />', 'android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />', 1)
               m = m.replace('android:foregroundServiceType="dataSync"', 'android:foregroundServiceType="dataSync|location"')
-              if m != orig_m:
-                  open(manifest_path, "w", encoding="utf-8").write(m)
-                  print("Patched AndroidManifest.xml")
+              open(mp, "w", encoding="utf-8").write(m)
+              print("Patched AndroidManifest.xml")
 
-          # 2. MonitorForegroundService.kt
-          svc_path = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
-          if os.path.exists(svc_path):
-              s = open(svc_path, "r", encoding="utf-8").read()
-              orig_s = s
+          # 3. MonitorForegroundService.kt (live GPS + real error logging)
+          sp = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
+          if os.path.exists(sp):
+              s = open(sp, encoding="utf-8").read()
               if "loc.altitude" in s and "hasAltitude" not in s:
                   s = s.replace("loc.altitude", "(if (loc.hasAltitude()) loc.altitude else null)")
-                  print("Guarded loc.altitude with hasAltitude()")
+              for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper", "import android.util.Log"]:
+                  if not re.search(rf"^{re.escape(imp)}\s*$", s, re.MULTILINE):
+                      s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
               if "cachedLiveLocation" not in s:
-                  for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper"]:
-                      if not re.search(rf"^{re.escape(imp)}\s*$", s, re.MULTILINE):
-                          s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
-                  # Inject cachedLiveLocation fields inside MonitorForegroundService class body
                   helper = """
               private var cachedLiveLocation: Location? = null
               private var locUpdatesStarted = false
@@ -70,33 +74,85 @@ jobs:
                           lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 15_000L, 10f, liveLocListener, Looper.getMainLooper())
                       }
                       locUpdatesStarted = true
-                  } catch (_: SecurityException) {
-                  } catch (_: Exception) {}
+                      Log.i("SensorMonitor", "Live location updates started")
+                  } catch (e: SecurityException) {
+                      Log.e("SensorMonitor", "Missing location permission", e)
+                  } catch (e: Exception) {
+                      Log.e("SensorMonitor", "Location update error", e)
+                  }
               }
           """
-                  s_new, n = re.subn(
-                      r"(class\s+MonitorForegroundService\b[^{]*\{)",
-                      r"\1\n" + helper,
-                      s,
-                      count=1,
-                  )
-                  if n > 0:
-                      s = s_new
-                      print("Injected ensureLiveLocationUpdates helper")
-                  # Start updates lazily and prefer cachedLiveLocation everywhere getLastKnownLocation is called
+                  s, n = re.subn(r"(class\s+MonitorForegroundService\b[^{]*\{)", r"\1\n" + helper, s, count=1)
                   old_expr = "val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
-                  new_expr = "ensureLiveLocationUpdates(lm)\n            val loc = cachedLiveLocation ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
                   if old_expr in s:
-                      s = s.replace(old_expr, new_expr)
-                      print("Replaced getLastKnownLocation with cachedLiveLocation + live updates")
-                  # Clean up listener in onDestroy() if present
-                  od_match = re.search(r"(override\s+fun\s+onDestroy\s*\(\s*\)\s*\{)", s)
-                  if od_match:
-                      s = s[:od_match.end()] + "\n        try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(liveLocListener) } catch (_: Exception) {}\n" + s[od_match.end():]
-                      print("Added removeUpdates cleanup in onDestroy()")
-              if s != orig_s:
-                  open(svc_path, "w", encoding="utf-8").write(s)
-                  print("Patched MonitorForegroundService.kt")
+                      s = s.replace(old_expr, "ensureLiveLocationUpdates(lm)\n            val loc = cachedLiveLocation ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)")
+                  od = re.search(r"(override\s+fun\s+onDestroy\s*\(\s*\)\s*\{)", s)
+                  if od:
+                      s = s[:od.end()] + '\n        try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(liveLocListener) } catch (e: Exception) { Log.w("SensorMonitor", "removeUpdates failed", e) }\n' + s[od.end():]
+              open(sp, "w", encoding="utf-8").write(s)
+              print("Patched MonitorForegroundService.kt")
+
+          # 4. JARVIS HUD Drawables
+          dd = "app/src/main/res/drawable"
+          os.makedirs(dd, exist_ok=True)
+          open(f"{dd}/jarvis_bg_gradient.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#040A14" android:centerColor="#071324" android:endColor="#03070F"/></shape>')
+          open(f"{dd}/jarvis_card_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#D90B1A2E"/><corners android:radius="14dp"/><stroke android:width="1dp" android:color="#6600E5FF"/><padding android:left="12dp" android:top="10dp" android:right="12dp" android:bottom="10dp"/></shape>')
+          open(f"{dd}/jarvis_button_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="0" android:startColor="#003D5C" android:endColor="#006B8F"/><corners android:radius="10dp"/><stroke android:width="1.2dp" android:color="#00E5FF"/><padding android:left="14dp" android:top="8dp" android:right="14dp" android:bottom="8dp"/></shape>')
+          print("Created JARVIS drawables")
+
+          # 5. themes.xml (no duplicate items)
+          tp = "app/src/main/res/values/themes.xml"
+          if os.path.exists(tp):
+              t = open(tp, encoding="utf-8").read()
+              items = {"android:windowBackground": "@drawable/jarvis_bg_gradient", "android:statusBarColor": "#040A14", "android:navigationBarColor": "#03070F", "colorPrimary": "#00E5FF", "colorPrimaryVariant": "#0088FF", "colorOnPrimary": "#040A14", "colorSecondary": "#00E5FF"}
+              add = ""
+              for k, v in items.items():
+                  pat = rf'(<item\s+name="{re.escape(k)}">).*?(</item>)'
+                  if re.search(pat, t):
+                      t = re.sub(pat, rf'\g<1>{v}\2', t)
+                  else:
+                      add += f'        <item name="{k}">{v}</item>\n'
+              if add and "</style>" in t:
+                  t = t.replace("</style>", add + "    </style>", 1)
+              open(tp, "w", encoding="utf-8").write(t)
+              print("Patched themes.xml")
+
+          # 6. strings.xml
+          stp = "app/src/main/res/values/strings.xml"
+          if os.path.exists(stp):
+              st = open(stp, encoding="utf-8").read()
+              st = re.sub(r'(<string\s+name="app_name">)(.*?)(</string>)', r'\1J.A.R.V.I.S. Telemetry v16.0\3', st, 1)
+              open(stp, "w", encoding="utf-8").write(st)
+              print("Patched strings.xml")
+
+          # 7. ID-safe JARVIS HUD layout skin
+          NS = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", NS)
+          ET.register_namespace("app", "http://schemas.android.com/apk/res-auto")
+          def a(n): return f"{{{NS}}}{n}"
+          for lp, is_item in [("app/src/main/res/layout/activity_main.xml", False), ("app/src/main/res/layout/item_sensor.xml", True)]:
+              if not os.path.exists(lp): continue
+              tree = ET.parse(lp)
+              root = tree.getroot()
+              root.set(a("background"), "@drawable/jarvis_card_bg" if is_item else "@drawable/jarvis_bg_gradient")
+              for el in root.iter():
+                  tag = el.tag.split("}")[-1]
+                  if tag == "TextView":
+                      txt = el.get(a("text"), "").lower()
+                      el.set(a("textColor"), "#00E5FF" if any(w in txt for w in ["sensor", "monitor", "spark", "telemetry", "jarvis", "music"]) else "#E6F7FF")
+                      el.set(a("fontFamily"), "monospace")
+                  elif tag in ("Button", "MaterialButton"):
+                      el.set(a("background"), "@drawable/jarvis_button_bg")
+                      el.set(a("textColor"), "#00E5FF")
+                      el.set(a("fontFamily"), "monospace")
+                      el.set(a("backgroundTint"), "@null")
+                  elif tag == "EditText":
+                      el.set(a("textColor"), "#E6F7FF")
+                      el.set(a("textColorHint"), "#5E8AA8")
+                      el.set(a("fontFamily"), "monospace")
+                      el.set(a("background"), "@drawable/jarvis_card_bg")
+              tree.write(lp, encoding="utf-8", xml_declaration=True)
+              print(f"Skinned {lp}")
           PY
 
       - name: Set up JDK 17
