@@ -21,7 +21,9 @@ jobs:
           unzip -o project.zip -d _extracted
           cp -r _extracted/SensorMonitorSpark20Pro5G/* .
           rm -rf _extracted project.zip
-
+      - name: Dump UI source
+        run: |
+          for f in app/src/main/res/layout/activity_main.xml app/src/main/res/layout/item_sensor.xml app/src/main/res/values/colors.xml app/src/main/res/values/themes.xml app/src/main/java/com/example/sensormonitor/MonitorAdapter.kt; do echo "=== $f ==="; cat "$f" || echo "MISSING: $f"; done; echo "=== MainActivity.kt color lines ==="; grep -nE "setBackgroundColor|setTextColor|Color\." app/src/main/java/com/example/sensormonitor/MainActivity.kt || echo "NO MATCHES"
       - name: Patch v16.0 (Version, GPS Logging & JARVIS HUD UI)
         run: |
           python3 - << 'PY'
