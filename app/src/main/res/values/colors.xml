@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg_primary">#020810</color>
+    <color name="card_bg">#071628</color>
+    <color name="card_bg_system">#0A223D</color>
+    <color name="card_stroke">#00B8D4</color>
+    <color name="card_stroke_system">#00F0FF</color>
+    <color name="text_primary">#E6FAFF</color>
+    <color name="text_secondary">#5EC8E5</color>
+    <color name="accent">#00F0FF</color>
+    <color name="accent_green">#00FF9C</color>
+    <color name="accent_amber">#FFB800</color>
+</resources>

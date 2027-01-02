@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/drawable_jarvis_bg_gradient.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/drawable/jarvis_bg_gradient.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/drawable_jarvis_header_bg.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/drawable/jarvis_header_bg.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/layout_activity_main.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/xml_file_paths.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/drawable_jarvis_badge_bg.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/drawable/jarvis_badge_bg.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/layout_item_sensor.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/layout/item_sensor.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/drawable_jarvis_input_bg.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/drawable/jarvis_input_bg.xml"
+    },
+    {
+        "merged": "com.example.sensormonitor.app-debug-32:/drawable_jarvis_arc_reactor.xml.flat",
+        "source": "com.example.sensormonitor.app-main-34:/drawable/jarvis_arc_reactor.xml"
+    }
+]

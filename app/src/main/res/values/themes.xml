@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.SensorMonitor" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#00F0FF</item>
+        <item name="colorSecondary">#00B8D4</item>
+        <item name="android:statusBarColor">#020810</item>
+        <item name="android:navigationBarColor">#01050A</item>
+        <item name="android:windowBackground">@drawable/jarvis_bg_gradient</item>
+    </style>
+</resources>

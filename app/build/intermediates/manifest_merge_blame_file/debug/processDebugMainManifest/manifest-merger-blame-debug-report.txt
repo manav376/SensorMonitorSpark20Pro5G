@@ -1,0 +1,382 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.sensormonitor.spark20pro5g"
+4    android:versionCode="17"
+5    android:versionName="16.1" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- Network & Google Sheets Sync -->
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:5:5-67
+12-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:5:22-64
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:6:5-79
+13-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:6:22-76
+14
+15    <!-- Foreground Service, Notifications & Battery Optimization -->
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+16-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:9:5-77
+16-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:9:22-74
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+17-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:10:5-87
+17-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:10:22-84
+18    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+18-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:11:5-86
+18-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:11:22-83
+19    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+19-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:12:5-77
+19-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:12:22-74
+20    <uses-permission android:name="android.permission.WAKE_LOCK" />
+20-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:13:5-68
+20-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:13:22-65
+21    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+21-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:14:5-95
+21-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:14:22-92
+22    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+22-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:15:5-81
+22-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:15:22-78
+23    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+23-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:16:5-82
+23-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:16:22-79
+24    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+24-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:17:5-85
+24-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:17:22-82
+25    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+25-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:18:5-84
+25-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:18:22-81
+26
+27    <!-- Location / GNSS (GPS) -->
+28    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+28-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:21:5-79
+28-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:21:22-76
+29    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+29-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:22:5-85
+29-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:22:22-82
+30    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+30-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:23:5-81
+30-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:23:22-78
+31
+32    <!-- Wi-Fi (2.4 / 5 GHz) -->
+33    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+33-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:26:5-76
+33-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:26:22-73
+34    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+34-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:27:5-76
+34-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:27:22-73
+35    <uses-permission
+35-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:28:5-30:58
+36        android:name="android.permission.NEARBY_WIFI_DEVICES"
+36-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:29:9-62
+37        android:usesPermissionFlags="neverForLocation" />
+37-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:30:9-55
+38
+39    <!-- Cellular / 5G Network & RF Cell Info -->
+40    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+40-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:33:5-75
+40-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:33:22-72
+41
+42    <!-- Bluetooth 5.3 / BLE -->
+43    <uses-permission
+43-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:36:5-38:38
+44        android:name="android.permission.BLUETOOTH"
+44-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:37:9-52
+45        android:maxSdkVersion="30" />
+45-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:38:9-35
+46    <uses-permission
+46-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:39:5-41:38
+47        android:name="android.permission.BLUETOOTH_ADMIN"
+47-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:40:9-58
+48        android:maxSdkVersion="30" />
+48-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:41:9-35
+49    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+49-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:42:5-76
+49-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:42:22-73
+50    <uses-permission
+50-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:43:5-45:58
+51        android:name="android.permission.BLUETOOTH_SCAN"
+51-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:44:9-57
+52        android:usesPermissionFlags="neverForLocation" />
+52-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:45:9-55
+53
+54    <!-- NFC -->
+55    <uses-permission android:name="android.permission.NFC" />
+55-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:48:5-62
+55-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:48:22-59
+56
+57    <!-- Camera & Microphone -->
+58    <uses-permission android:name="android.permission.CAMERA" />
+58-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:51:5-65
+58-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:51:22-62
+59    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+59-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:52:5-71
+59-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:52:22-68
+60    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+60-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:53:5-75
+60-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:53:22-72
+61    <uses-permission
+61-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:54:5-56:38
+62        android:name="android.permission.READ_EXTERNAL_STORAGE"
+62-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:55:9-64
+63        android:maxSdkVersion="32" />
+63-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:56:9-35
+64
+65    <!-- Activity Recognition (Step Counter / Detector) -->
+66    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+66-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:59:5-79
+66-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:59:22-76
+67
+68    <!-- Fingerprint / Biometric hardware detection -->
+69    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+69-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:62:5-72
+69-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:62:22-69
+70
+71    <!-- Optional hardware features for universal compatibility -->
+72    <uses-feature
+72-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:65:5-91
+73        android:name="android.hardware.location.gps"
+73-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:65:19-63
+74        android:required="false" />
+74-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:65:64-88
+75    <uses-feature
+75-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:66:5-83
+76        android:name="android.hardware.wifi"
+76-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:66:19-55
+77        android:required="false" />
+77-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:66:56-80
+78    <uses-feature
+78-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:67:5-88
+79        android:name="android.hardware.bluetooth"
+79-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:67:19-60
+80        android:required="false" />
+80-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:67:61-85
+81    <uses-feature
+81-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:68:5-91
+82        android:name="android.hardware.bluetooth_le"
+82-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:68:19-63
+83        android:required="false" />
+83-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:68:64-88
+84    <uses-feature
+84-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:69:5-82
+85        android:name="android.hardware.nfc"
+85-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:69:19-54
+86        android:required="false" />
+86-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:69:55-79
+87    <uses-feature
+87-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:70:5-90
+88        android:name="android.hardware.fingerprint"
+88-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:70:19-62
+89        android:required="false" />
+89-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:70:63-87
+90    <uses-feature
+90-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:71:5-88
+91        android:name="android.hardware.telephony"
+91-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:71:19-60
+92        android:required="false" />
+92-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:71:61-85
+93    <uses-feature
+93-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:72:5-85
+94        android:name="android.hardware.camera"
+94-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:72:19-57
+95        android:required="false" />
+95-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:72:58-82
+96    <uses-feature
+96-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:73:5-91
+97        android:name="android.hardware.camera.front"
+97-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:73:19-63
+98        android:required="false" />
+98-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:73:64-88
+99    <uses-feature
+99-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:74:5-89
+100        android:name="android.hardware.microphone"
+100-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:74:19-61
+101        android:required="false" />
+101-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:74:62-86
+102
+103    <queries>
+103-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:76:5-87:15
+104        <intent>
+104-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:77:9-80:18
+105            <action android:name="android.intent.action.MAIN" />
+105-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:78:13-65
+105-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:78:21-62
+106
+107            <category android:name="android.intent.category.LAUNCHER" />
+107-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:79:13-73
+107-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:79:23-70
+108        </intent>
+109        <intent>
+109-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:81:9-83:18
+110            <action android:name="android.intent.action.TTS_SERVICE" />
+110-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:82:13-72
+110-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:82:21-69
+111        </intent>
+112        <intent>
+112-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:84:9-86:18
+113            <action android:name="android.speech.RecognitionService" />
+113-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:85:13-72
+113-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:85:21-69
+114        </intent>
+115    </queries>
+116
+117    <permission
+117-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+118        android:name="com.example.sensormonitor.spark20pro5g.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+118-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+119        android:protectionLevel="signature" />
+119-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+120
+121    <uses-permission android:name="com.example.sensormonitor.spark20pro5g.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+121-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+121-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+122
+123    <application
+123-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:89:5-131:19
+124        android:allowBackup="true"
+124-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:90:9-35
+125        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+125-->[androidx.core:core:1.13.1] /home/runner/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+126        android:debuggable="true"
+127        android:extractNativeLibs="false"
+128        android:label="@string/app_name"
+128-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:91:9-41
+129        android:supportsRtl="true"
+129-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:92:9-35
+130        android:theme="@style/Theme.SensorMonitor" >
+130-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:93:9-51
+131        <activity
+131-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:95:9-104:20
+132            android:name="com.example.sensormonitor.MainActivity"
+132-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:96:13-41
+133            android:exported="true"
+133-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:97:13-36
+134            android:launchMode="singleTop"
+134-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:98:13-43
+135            android:screenOrientation="portrait" >
+135-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:99:13-49
+136            <intent-filter>
+136-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:100:13-103:29
+137                <action android:name="android.intent.action.MAIN" />
+137-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:78:13-65
+137-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:78:21-62
+138
+139                <category android:name="android.intent.category.LAUNCHER" />
+139-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:79:13-73
+139-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:79:23-70
+140            </intent-filter>
+141        </activity>
+142
+143        <service
+143-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:106:9-109:65
+144            android:name="com.example.sensormonitor.MonitorForegroundService"
+144-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:107:13-53
+145            android:exported="false"
+145-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:108:13-37
+146            android:foregroundServiceType="dataSync|location" />
+146-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:109:13-62
+147
+148        <receiver
+148-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:111:9-119:20
+149            android:name="com.example.sensormonitor.BootReceiver"
+149-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:112:13-41
+150            android:enabled="true"
+150-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:113:13-35
+151            android:exported="true" >
+151-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:114:13-36
+152            <intent-filter>
+152-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:115:13-118:29
+153                <action android:name="android.intent.action.BOOT_COMPLETED" />
+153-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:116:17-79
+153-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:116:25-76
+154                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+154-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:117:17-84
+154-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:117:25-81
+155            </intent-filter>
+156        </receiver>
+157
+158        <provider
+159            android:name="androidx.core.content.FileProvider"
+159-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:122:13-62
+160            android:authorities="com.example.sensormonitor.spark20pro5g.fileprovider"
+160-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:123:13-64
+161            android:exported="false"
+161-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:124:13-37
+162            android:grantUriPermissions="true" >
+162-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:125:13-47
+163            <meta-data
+163-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:126:13-128:54
+164                android:name="android.support.FILE_PROVIDER_PATHS"
+164-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:127:17-67
+165                android:resource="@xml/file_paths" />
+165-->/home/runner/work/SensorMonitorSpark20Pro5G/SensorMonitorSpark20Pro5G/app/src/main/AndroidManifest.xml:128:17-51
+166        </provider>
+167        <provider
+167-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+168            android:name="androidx.startup.InitializationProvider"
+168-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+169            android:authorities="com.example.sensormonitor.spark20pro5g.androidx-startup"
+169-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+170            android:exported="false" >
+170-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+171            <meta-data
+171-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+172                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+172-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+173                android:value="androidx.startup" />
+173-->[androidx.emoji2:emoji2:1.3.0] /home/runner/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+174            <meta-data
+174-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/runner/.gradle/caches/transforms-4/44d9374c2fc79a1ce870385ec114cea5/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+175                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+175-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/runner/.gradle/caches/transforms-4/44d9374c2fc79a1ce870385ec114cea5/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+176                android:value="androidx.startup" />
+176-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/runner/.gradle/caches/transforms-4/44d9374c2fc79a1ce870385ec114cea5/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+177            <meta-data
+177-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+178                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+178-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+179                android:value="androidx.startup" />
+179-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+180        </provider>
+181
+182        <receiver
+182-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+183            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+183-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+184            android:directBootAware="false"
+184-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+185            android:enabled="true"
+185-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+186            android:exported="true"
+186-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+187            android:permission="android.permission.DUMP" >
+187-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+188            <intent-filter>
+188-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+189                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+189-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+189-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+190            </intent-filter>
+191            <intent-filter>
+191-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+192                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+192-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+192-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+193            </intent-filter>
+194            <intent-filter>
+194-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+195                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+195-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+195-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+196            </intent-filter>
+197            <intent-filter>
+197-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+198                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+198-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+198-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/runner/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+199            </intent-filter>
+200        </receiver>
+201    </application>
+202
+203</manifest>

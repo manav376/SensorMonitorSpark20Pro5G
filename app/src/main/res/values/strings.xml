@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">J.A.R.V.I.S. HUD v16.1</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="grant_perms">Permissions</string>
+    <string name="snapshot_list">Sensor List</string>
+    <string name="scan_radios">Scan Radios</string>
+    <string name="bg_start">BG Log: OFF</string>
+    <string name="bg_stop">BG Log: ON</string>
+    <string name="battery_opt">Battery Opt</string>
+    <string name="gmail_sheets">Gmail &amp; Sheets</string>
+    <string name="csv_export">CSV</string>
+    <string name="data_usage">Data Usage</string>
+    <string name="tts_manager">TTS (HI/EN)</string>
+    <string name="app_uninstaller">Uninstaller</string>
+    <string name="waiting_for_data">Waiting for data…</string>
+    <string name="sheets_sync">Sync: 5m</string>
+    <string name="smart_music">Music</string>
+    <string name="dnd_off">DND: OFF</string>
+    <string name="bg_apps">BG Apps</string>
+    <string name="auto_start">Auto-Start</string>
+</resources>
