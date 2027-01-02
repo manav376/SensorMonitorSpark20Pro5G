@@ -22,7 +22,7 @@ jobs:
           cp -r _extracted/SensorMonitorSpark20Pro5G/* .
           rm -rf _extracted project.zip
 
-      - name: Patch GPS and Background Location (v15.2)
+      - name: Patch GPS and Background Location (v15.3)
         run: |
           python3 - << 'PY'
           import os, re
@@ -42,8 +42,6 @@ jobs:
               if m != orig_m:
                   open(manifest_path, "w", encoding="utf-8").write(m)
                   print("Patched AndroidManifest.xml")
-              else:
-                  print("AndroidManifest.xml already patched or pattern not found")
 
           # 2. MonitorForegroundService.kt
           svc_path = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
@@ -53,21 +51,54 @@ jobs:
               if "loc.altitude" in s and "hasAltitude" not in s:
                   s = s.replace("loc.altitude", "(if (loc.hasAltitude()) loc.altitude else null)")
                   print("Guarded loc.altitude with hasAltitude()")
-              if "requestLocationUpdates" not in s:
-                  # Add imports if missing
+              if "cachedLiveLocation" not in s:
                   for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper"]:
                       if imp not in s:
                           s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
-                  # Print surrounding lines around getLastKnownLocation for verification
-                  idx = s.find("getLastKnownLocation")
-                  if idx != -1:
-                      print("getLastKnownLocation context:")
-                      print(s[max(0, idx-120):idx+260])
+                  # Inject cachedLiveLocation fields inside MonitorForegroundService class body
+                  helper = """
+              private var cachedLiveLocation: Location? = null
+              private var locUpdatesStarted = false
+              private val liveLocListener = LocationListener { loc -> cachedLiveLocation = loc }
+              private fun ensureLiveLocationUpdates(lm: LocationManager) {
+                  if (locUpdatesStarted) return
+                  try {
+                      if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                          lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 15_000L, 5f, liveLocListener, Looper.getMainLooper())
+                      }
+                      if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                          lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 15_000L, 10f, liveLocListener, Looper.getMainLooper())
+                      }
+                      locUpdatesStarted = true
+                  } catch (_: SecurityException) {
+                  } catch (_: Exception) {}
+              }
+          """
+                  s_new, n = re.subn(
+                      r"(class\s+MonitorForegroundService\b[^{]*\{)",
+                      r"\1\n" + helper,
+                      s,
+                      count=1,
+                  )
+                  if n > 0:
+                      s = s_new
+                      print("Injected ensureLiveLocationUpdates helper")
+                  # Start updates lazily and prefer cachedLiveLocation everywhere getLastKnownLocation is called
+                  old_expr = "val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
+                  new_expr = "ensureLiveLocationUpdates(lm)\n            val loc = cachedLiveLocation ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
+                  if old_expr in s:
+                      s = s.replace(old_expr, new_expr)
+                      print("Replaced getLastKnownLocation with cachedLiveLocation + live updates")
+                  # Clean up listener in onDestroy() if present
+                  od_match = re.search(r"(override\s+fun\s+onDestroy\s*\(\s*\)\s*\{)", s)
+                  if od_match:
+                      s = s[:od_match.end()] + "\n        try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(liveLocListener) } catch (_: Exception) {}\n" + s[od_match.end():]
+                      print("Added removeUpdates cleanup in onDestroy()")
               if s != orig_s:
                   open(svc_path, "w", encoding="utf-8").write(s)
                   print("Patched MonitorForegroundService.kt")
           PY
-          
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
