@@ -190,7 +190,7 @@ jobs:
           if [ -f project.b64.txt ]; then
             git rm -f project.b64.txt
             python3 - << 'PYWF'
-            wf = """name: Build Debug APK
+          wf = """name: Build Debug APK
 
           on:
             workflow_dispatch:
@@ -237,8 +237,8 @@ jobs:
                     git commit -m "Add compiled debug APK [skip ci]" || exit 0
                     git push
           """
-            import textwrap
-            open(".github/workflows/build-apk.yml", "w", encoding="utf-8").write(textwrap.dedent(wf))
+          import textwrap
+          open(".github/workflows/build-apk.yml", "w", encoding="utf-8").write(textwrap.dedent(wf))
           PYWF
             git add app settings.gradle.kts build.gradle.kts gradle.properties .github/workflows/build-apk.yml
           fi
