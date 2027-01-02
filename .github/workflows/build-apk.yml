@@ -29,137 +29,137 @@ jobs:
             rm -rf _extracted project.zip
 
             python3 - << 'PY'
-            import os, re
+          import os, re
 
-            # 1. app/build.gradle.kts -> v16.1
-            gp = "app/build.gradle.kts"
-            if os.path.exists(gp):
-                g = open(gp, encoding="utf-8").read()
-                m = re.search(r"versionCode\s*=\s*(\d+)", g)
-                if m:
-                    g = re.sub(r"versionCode\s*=\s*\d+", f"versionCode = {max(int(m.group(1))+1, 17)}", g, count=1)
-                g = re.sub(r'versionName\s*=\s*"[^"]*"', 'versionName = "16.1"', g, count=1)
-                open(gp, "w", encoding="utf-8").write(g)
+          # 1. app/build.gradle.kts -> v16.1
+          gp = "app/build.gradle.kts"
+          if os.path.exists(gp):
+              g = open(gp, encoding="utf-8").read()
+              m = re.search(r"versionCode\s*=\s*(\d+)", g)
+              if m:
+                  g = re.sub(r"versionCode\s*=\s*\d+", f"versionCode = {max(int(m.group(1))+1, 17)}", g, count=1)
+              g = re.sub(r'versionName\s*=\s*"[^"]*"', 'versionName = "16.1"', g, count=1)
+              open(gp, "w", encoding="utf-8").write(g)
 
-            # 2. AndroidManifest.xml
-            mp = "app/src/main/AndroidManifest.xml"
-            if os.path.exists(mp):
-                m = open(mp, encoding="utf-8").read()
-                if "ACCESS_BACKGROUND_LOCATION" not in m:
-                    m = m.replace('android.permission.ACCESS_FINE_LOCATION" />', 'android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />', 1)
-                if "FOREGROUND_SERVICE_LOCATION" not in m:
-                    m = m.replace('android.permission.FOREGROUND_SERVICE_DATA_SYNC" />', 'android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />', 1)
-                m = m.replace('android:foregroundServiceType="dataSync"', 'android:foregroundServiceType="dataSync|location"')
-                open(mp, "w", encoding="utf-8").write(m)
+          # 2. AndroidManifest.xml
+          mp = "app/src/main/AndroidManifest.xml"
+          if os.path.exists(mp):
+              m = open(mp, encoding="utf-8").read()
+              if "ACCESS_BACKGROUND_LOCATION" not in m:
+                  m = m.replace('android.permission.ACCESS_FINE_LOCATION" />', 'android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />', 1)
+              if "FOREGROUND_SERVICE_LOCATION" not in m:
+                  m = m.replace('android.permission.FOREGROUND_SERVICE_DATA_SYNC" />', 'android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />', 1)
+              m = m.replace('android:foregroundServiceType="dataSync"', 'android:foregroundServiceType="dataSync|location"')
+              open(mp, "w", encoding="utf-8").write(m)
 
-            # 3. MonitorForegroundService.kt
-            sp = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
-            if os.path.exists(sp):
-                s = open(sp, encoding="utf-8").read()
-                if "loc.altitude" in s and "hasAltitude" not in s:
-                    s = s.replace("loc.altitude", "(if (loc.hasAltitude()) loc.altitude else null)")
-                for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper", "import android.util.Log"]:
-                    if not re.search(rf"^{re.escape(imp)}\s*$", s, re.MULTILINE):
-                        s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
-                if "cachedLiveLocation" not in s:
-                    helper = """
-                private var cachedLiveLocation: Location? = null
-                private var locUpdatesStarted = false
-                private val liveLocListener = LocationListener { loc -> cachedLiveLocation = loc }
-                private fun ensureLiveLocationUpdates(lm: LocationManager) {
-                    if (locUpdatesStarted) return
-                    try {
-                        if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 15_000L, 5f, liveLocListener, Looper.getMainLooper())
-                        }
-                        if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 15_000L, 10f, liveLocListener, Looper.getMainLooper())
-                        }
-                        locUpdatesStarted = true
-                        Log.i("SensorMonitor", "Live location updates started")
-                    } catch (e: SecurityException) {
-                        Log.e("SensorMonitor", "Missing location permission", e)
-                    } catch (e: Exception) {
-                        Log.e("SensorMonitor", "Location update error", e)
-                    }
-                }
-            """
-                    s, _ = re.subn(r"(class\s+MonitorForegroundService\b[^{]*\{)", r"\1\n" + helper, s, count=1)
-                    old_expr = "val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
-                    if old_expr in s:
-                        s = s.replace(old_expr, "ensureLiveLocationUpdates(lm)\n            val loc = cachedLiveLocation ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)")
-                    od = re.search(r"(override\s+fun\s+onDestroy\s*\(\s*\)\s*\{)", s)
-                    if od:
-                        s = s[:od.end()] + '\n        try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(liveLocListener) } catch (e: Exception) { Log.w("SensorMonitor", "removeUpdates failed", e) }\n' + s[od.end():]
-                open(sp, "w", encoding="utf-8").write(s)
+          # 3. MonitorForegroundService.kt
+          sp = "app/src/main/java/com/example/sensormonitor/MonitorForegroundService.kt"
+          if os.path.exists(sp):
+              s = open(sp, encoding="utf-8").read()
+              if "loc.altitude" in s and "hasAltitude" not in s:
+                  s = s.replace("loc.altitude", "(if (loc.hasAltitude()) loc.altitude else null)")
+              for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper", "import android.util.Log"]:
+                  if not re.search(rf"^{re.escape(imp)}\s*$", s, re.MULTILINE):
+                      s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
+              if "cachedLiveLocation" not in s:
+                  helper = """
+              private var cachedLiveLocation: Location? = null
+              private var locUpdatesStarted = false
+              private val liveLocListener = LocationListener { loc -> cachedLiveLocation = loc }
+              private fun ensureLiveLocationUpdates(lm: LocationManager) {
+                  if (locUpdatesStarted) return
+                  try {
+                      if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                          lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 15_000L, 5f, liveLocListener, Looper.getMainLooper())
+                      }
+                      if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                          lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 15_000L, 10f, liveLocListener, Looper.getMainLooper())
+                      }
+                      locUpdatesStarted = true
+                      Log.i("SensorMonitor", "Live location updates started")
+                  } catch (e: SecurityException) {
+                      Log.e("SensorMonitor", "Missing location permission", e)
+                  } catch (e: Exception) {
+                      Log.e("SensorMonitor", "Location update error", e)
+                  }
+              }
+          """
+                  s, _ = re.subn(r"(class\s+MonitorForegroundService\b[^{]*\{)", r"\1\n" + helper, s, count=1)
+                  old_expr = "val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)"
+                  if old_expr in s:
+                      s = s.replace(old_expr, "ensureLiveLocationUpdates(lm)\n            val loc = cachedLiveLocation ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)")
+                  od = re.search(r"(override\s+fun\s+onDestroy\s*\(\s*\)\s*\{)", s)
+                  if od:
+                      s = s[:od.end()] + '\n        try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(liveLocListener) } catch (e: Exception) { Log.w("SensorMonitor", "removeUpdates failed", e) }\n' + s[od.end():]
+              open(sp, "w", encoding="utf-8").write(s)
 
-            # 4. JARVIS Drawables
-            dd = "app/src/main/res/drawable"
-            os.makedirs(dd, exist_ok=True)
-            open(f"{dd}/jarvis_bg_gradient.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#020810" android:centerColor="#051324" android:endColor="#01050A"/></shape>')
-            open(f"{dd}/jarvis_header_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="135" android:startColor="#0A2540" android:endColor="#04101F"/><corners android:radius="8dp"/><stroke android:width="1.5dp" android:color="#00F0FF"/><padding android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp"/></shape>')
-            open(f"{dd}/jarvis_badge_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1A00F0FF"/><corners android:radius="4dp"/><stroke android:width="1dp" android:color="#8000F0FF"/><padding android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp"/></shape>')
-            open(f"{dd}/jarvis_input_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#071628"/><corners android:radius="6dp"/><stroke android:width="1dp" android:color="#8000E5FF"/></shape>')
-            open(f"{dd}/jarvis_arc_reactor.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape android:shape="oval"><solid android:color="#1A00F0FF"/><stroke android:width="2dp" android:color="#00F0FF"/><size android:width="36dp" android:height="36dp"/></shape></item><item android:top="6dp" android:bottom="6dp" android:left="6dp" android:right="6dp"><shape android:shape="oval"><solid android:color="#04101F"/><stroke android:width="1.5dp" android:color="#00B8D4"/></shape></item><item android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp"><shape android:shape="oval"><solid android:color="#E6FAFF"/><stroke android:width="1.5dp" android:color="#00F0FF"/></shape></item></layer-list>')
+          # 4. JARVIS Drawables
+          dd = "app/src/main/res/drawable"
+          os.makedirs(dd, exist_ok=True)
+          open(f"{dd}/jarvis_bg_gradient.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#020810" android:centerColor="#051324" android:endColor="#01050A"/></shape>')
+          open(f"{dd}/jarvis_header_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="135" android:startColor="#0A2540" android:endColor="#04101F"/><corners android:radius="8dp"/><stroke android:width="1.5dp" android:color="#00F0FF"/><padding android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp"/></shape>')
+          open(f"{dd}/jarvis_badge_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#1A00F0FF"/><corners android:radius="4dp"/><stroke android:width="1dp" android:color="#8000F0FF"/><padding android:left="6dp" android:top="2dp" android:right="6dp" android:bottom="2dp"/></shape>')
+          open(f"{dd}/jarvis_input_bg.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#071628"/><corners android:radius="6dp"/><stroke android:width="1dp" android:color="#8000E5FF"/></shape>')
+          open(f"{dd}/jarvis_arc_reactor.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape android:shape="oval"><solid android:color="#1A00F0FF"/><stroke android:width="2dp" android:color="#00F0FF"/><size android:width="36dp" android:height="36dp"/></shape></item><item android:top="6dp" android:bottom="6dp" android:left="6dp" android:right="6dp"><shape android:shape="oval"><solid android:color="#04101F"/><stroke android:width="1.5dp" android:color="#00B8D4"/></shape></item><item android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp"><shape android:shape="oval"><solid android:color="#E6FAFF"/><stroke android:width="1.5dp" android:color="#00F0FF"/></shape></item></layer-list>')
 
-            # 5. colors.xml, themes.xml, strings.xml
-            open("app/src/main/res/values/colors.xml", "w", encoding="utf-8").write("""<resources>
-                <color name="bg_primary">#020810</color>
-                <color name="card_bg">#071628</color>
-                <color name="card_bg_system">#0A223D</color>
-                <color name="card_stroke">#00B8D4</color>
-                <color name="card_stroke_system">#00F0FF</color>
-                <color name="text_primary">#E6FAFF</color>
-                <color name="text_secondary">#5EC8E5</color>
-                <color name="accent">#00F0FF</color>
-                <color name="accent_green">#00FF9C</color>
-                <color name="accent_amber">#FFB800</color>
-            </resources>
-            """)
-            open("app/src/main/res/values/themes.xml", "w", encoding="utf-8").write("""<resources>
-                <style name="Theme.SensorMonitor" parent="Theme.Material3.Dark.NoActionBar">
-                    <item name="colorPrimary">#00F0FF</item>
-                    <item name="colorSecondary">#00B8D4</item>
-                    <item name="android:statusBarColor">#020810</item>
-                    <item name="android:navigationBarColor">#01050A</item>
-                    <item name="android:windowBackground">@drawable/jarvis_bg_gradient</item>
-                </style>
-            </resources>
-            """)
-            stp = "app/src/main/res/values/strings.xml"
-            if os.path.exists(stp):
-                st = open(stp, encoding="utf-8").read()
-                st = re.sub(r'(<string\s+name="app_name">)(.*?)(</string>)', r'\1J.A.R.V.I.S. HUD v16.1\3', st, count=1)
-                open(stp, "w", encoding="utf-8").write(st)
+          # 5. colors.xml, themes.xml, strings.xml
+          open("app/src/main/res/values/colors.xml", "w", encoding="utf-8").write("""<resources>
+              <color name="bg_primary">#020810</color>
+              <color name="card_bg">#071628</color>
+              <color name="card_bg_system">#0A223D</color>
+              <color name="card_stroke">#00B8D4</color>
+              <color name="card_stroke_system">#00F0FF</color>
+              <color name="text_primary">#E6FAFF</color>
+              <color name="text_secondary">#5EC8E5</color>
+              <color name="accent">#00F0FF</color>
+              <color name="accent_green">#00FF9C</color>
+              <color name="accent_amber">#FFB800</color>
+          </resources>
+          """)
+          open("app/src/main/res/values/themes.xml", "w", encoding="utf-8").write("""<resources>
+              <style name="Theme.SensorMonitor" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="colorPrimary">#00F0FF</item>
+                  <item name="colorSecondary">#00B8D4</item>
+                  <item name="android:statusBarColor">#020810</item>
+                  <item name="android:navigationBarColor">#01050A</item>
+                  <item name="android:windowBackground">@drawable/jarvis_bg_gradient</item>
+              </style>
+          </resources>
+          """)
+          stp = "app/src/main/res/values/strings.xml"
+          if os.path.exists(stp):
+              st = open(stp, encoding="utf-8").read()
+              st = re.sub(r'(<string\s+name="app_name">)(.*?)(</string>)', r'\1J.A.R.V.I.S. HUD v16.1\3', st, count=1)
+              open(stp, "w", encoding="utf-8").write(st)
 
-            # 6. activity_main.xml & item_sensor.xml
-            am_path = "app/src/main/res/layout/activity_main.xml"
-            if os.path.exists(am_path):
-                am = open(am_path, encoding="utf-8").read()
-                am = am.replace('android:background="@color/bg_primary"', 'android:background="@drawable/jarvis_bg_gradient"', 1)
-                am = am.replace('android:text="Spark 20 Pro 5G Monitor"', 'android:text="J.A.R.V.I.S. // SPARK 20"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.06"\n                android:drawableStart="@drawable/jarvis_arc_reactor"\n                android:drawablePadding="10dp"')
-                am = am.replace('android:textColor="@color/text_primary"', 'android:textColor="#00F0FF"', 1)
-                am = am.replace('app:backgroundTint="#D32F2F"\n            android:textColor="#FFFFFF"', 'app:backgroundTint="#08243A"\n            app:strokeColor="#00F0FF"\n            app:strokeWidth="1.2dp"\n            android:fontFamily="monospace"\n            android:letterSpacing="0.05"\n            android:textColor="#00F0FF"')
-                am = am.replace('app:backgroundTint="#D32F2F"', 'app:backgroundTint="#08243A"\n                app:strokeColor="#00F0FF"\n                app:strokeWidth="1.2dp"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"')
-                am = am.replace('android:textColor="#FFFFFF"', 'android:textColor="#00F0FF"')
-                am = am.replace('app:cornerRadius="10dp"', 'app:cornerRadius="6dp"')
-                am = am.replace('android:paddingBottom="8dp">', 'android:background="@drawable/jarvis_header_bg"\n        android:layout_marginBottom="8dp">', 1)
-                am = am.replace('android:id="@+id/etSearch"', 'android:id="@+id/etSearch"\n        android:background="@drawable/jarvis_input_bg"\n        android:fontFamily="monospace"')
-                am = am.replace('android:id="@+id/tvSummary"', 'android:id="@+id/tvSummary"\n                android:fontFamily="monospace"')
-                am = am.replace('<androidx.recyclerview.widget.RecyclerView', '<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#8000F0FF" />\n\n    <androidx.recyclerview.widget.RecyclerView')
-                open(am_path, "w", encoding="utf-8").write(am)
+          # 6. activity_main.xml & item_sensor.xml
+          am_path = "app/src/main/res/layout/activity_main.xml"
+          if os.path.exists(am_path):
+              am = open(am_path, encoding="utf-8").read()
+              am = am.replace('android:background="@color/bg_primary"', 'android:background="@drawable/jarvis_bg_gradient"', 1)
+              am = am.replace('android:text="Spark 20 Pro 5G Monitor"', 'android:text="J.A.R.V.I.S. // SPARK 20"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.06"\n                android:drawableStart="@drawable/jarvis_arc_reactor"\n                android:drawablePadding="10dp"')
+              am = am.replace('android:textColor="@color/text_primary"', 'android:textColor="#00F0FF"', 1)
+              am = am.replace('app:backgroundTint="#D32F2F"\n            android:textColor="#FFFFFF"', 'app:backgroundTint="#08243A"\n            app:strokeColor="#00F0FF"\n            app:strokeWidth="1.2dp"\n            android:fontFamily="monospace"\n            android:letterSpacing="0.05"\n            android:textColor="#00F0FF"')
+              am = am.replace('app:backgroundTint="#D32F2F"', 'app:backgroundTint="#08243A"\n                app:strokeColor="#00F0FF"\n                app:strokeWidth="1.2dp"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"')
+              am = am.replace('android:textColor="#FFFFFF"', 'android:textColor="#00F0FF"')
+              am = am.replace('app:cornerRadius="10dp"', 'app:cornerRadius="6dp"')
+              am = am.replace('android:paddingBottom="8dp">', 'android:background="@drawable/jarvis_header_bg"\n        android:layout_marginBottom="8dp">', 1)
+              am = am.replace('android:id="@+id/etSearch"', 'android:id="@+id/etSearch"\n        android:background="@drawable/jarvis_input_bg"\n        android:fontFamily="monospace"')
+              am = am.replace('android:id="@+id/tvSummary"', 'android:id="@+id/tvSummary"\n                android:fontFamily="monospace"')
+              am = am.replace('<androidx.recyclerview.widget.RecyclerView', '<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#8000F0FF" />\n\n    <androidx.recyclerview.widget.RecyclerView')
+              open(am_path, "w", encoding="utf-8").write(am)
 
-            is_path = "app/src/main/res/layout/item_sensor.xml"
-            if os.path.exists(is_path):
-                it = open(is_path, encoding="utf-8").read()
-                it = it.replace('app:cardCornerRadius="14dp"', 'app:cardCornerRadius="6dp"')
-                it = it.replace('app:strokeWidth="1dp"', 'app:strokeWidth="1.3dp"')
-                it = it.replace('android:id="@+id/tvSensorName"', 'android:id="@+id/tvSensorName"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.03"')
-                it = it.replace('android:id="@+id/tvSensorBadge"', 'android:id="@+id/tvSensorBadge"\n                android:background="@drawable/jarvis_badge_bg"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"')
-                it = it.replace('android:id="@+id/tvSensorMeta"', 'android:id="@+id/tvSensorMeta"\n            android:fontFamily="monospace"')
-                open(is_path, "w", encoding="utf-8").write(it)
-            print("Baked v16.1 into real Android source files")
-            PY
+          is_path = "app/src/main/res/layout/item_sensor.xml"
+          if os.path.exists(is_path):
+              it = open(is_path, encoding="utf-8").read()
+              it = it.replace('app:cardCornerRadius="14dp"', 'app:cardCornerRadius="6dp"')
+              it = it.replace('app:strokeWidth="1dp"', 'app:strokeWidth="1.3dp"')
+              it = it.replace('android:id="@+id/tvSensorName"', 'android:id="@+id/tvSensorName"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.03"')
+              it = it.replace('android:id="@+id/tvSensorBadge"', 'android:id="@+id/tvSensorBadge"\n                android:background="@drawable/jarvis_badge_bg"\n                android:fontFamily="monospace"\n                android:letterSpacing="0.05"')
+              it = it.replace('android:id="@+id/tvSensorMeta"', 'android:id="@+id/tvSensorMeta"\n            android:fontFamily="monospace"')
+              open(is_path, "w", encoding="utf-8").write(it)
+          print("Baked v16.1 into real Android source files")
+          PY
           fi
 
       - name: Set up JDK 17
