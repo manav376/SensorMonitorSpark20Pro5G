@@ -53,7 +53,7 @@ jobs:
                   print("Guarded loc.altitude with hasAltitude()")
               if "cachedLiveLocation" not in s:
                   for imp in ["import android.location.Location", "import android.location.LocationListener", "import android.os.Looper"]:
-                      if imp not in s:
+                      if not re.search(rf"^{re.escape(imp)}\s*$", s, re.MULTILINE):
                           s = re.sub(r"(package [^\n]+\n)", r"\1" + imp + "\n", s, count=1)
                   # Inject cachedLiveLocation fields inside MonitorForegroundService class body
                   helper = """
